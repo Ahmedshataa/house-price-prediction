@@ -1,15 +1,28 @@
 name: CI
 on: [push, pull_request, workflow_dispatch]
 jobs:
-  test-and-train:
+  test-notebook-dashboard:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt pytest
-      - run: pytest -q
-      - name: Train on the real King County data
-        run: PYTHONPATH=src python -m house_price.train
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q
+      - name: Run the notebook on the real King County data
+        run: jupyter nbconvert --to notebook --execute notebooks/house_price.ipynb --output house_price.executed.ipynb --ExecutePreprocessor.timeout=1800
+      - name: Dashboard loads the notebook's output without errors
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("app.py", default_timeout=300).run()
+          assert not at.exception, [e.value for e in at.exception]
+          print({m.label: m.value for m in at.metric})
+          PY
       - uses: actions/upload-artifact@v4
-        with: { name: model, path: models/ }
+        with:
+          name: notebook-and-model
+          path: |
+            artifacts/
+            notebooks/house_price.executed.ipynb

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from house_price import train  # noqa: E402
+from house_price import report  # noqa: E402
 from house_price.features import ENGINEERED, FEATURES, add_features, clean  # noqa: E402
 
 
@@ -53,11 +53,24 @@ def test_clean_drops_bad_rows():
     assert len(clean(df)) == 3
 
 
-def test_training_saves_best_model(tmp_path):
-    report = train.run(synthetic(), out_dir=tmp_path, folds=3)
-    assert report["best"] in {"ridge", "random_forest", "gradient_boosting"}
-    assert (tmp_path / "model.joblib").exists()
+def test_artifacts_for_the_dashboard(tmp_path):
+    df = synthetic().assign(zipcode=98103)
+    metrics = report.build_artifacts(df, tmp_path, folds=3, n_estimators=40)
+    assert metrics["best"] in {"ridge", "random_forest", "gradient_boosting"}
+    for name in ["model.joblib", "metrics.json", "sales.csv.gz", "test_predictions.csv", "importance.csv"]:
+        assert (tmp_path / name).exists(), name
     saved = json.loads((tmp_path / "metrics.json").read_text())
     assert set(saved["models"]) == {"ridge", "random_forest", "gradient_boosting"}
     # the fake prices are nearly linear in the inputs, so every model should learn them
     assert all(m["test_r2_price"] > 0.5 for m in saved["models"].values())
+    test = pd.read_csv(tmp_path / "test_predictions.csv")
+    assert len(test) == round(len(df) * 0.2) and (test["predicted"] > 0).all()
+    assert len(pd.read_csv(tmp_path / "importance.csv")) == len(FEATURES)
+
+
+def test_notebook_is_valid():
+    import nbformat
+
+    nb = nbformat.read(Path(__file__).resolve().parents[1] / "notebooks" / "house_price.ipynb", as_version=4)
+    nbformat.validate(nb)
+    assert any("build_artifacts" in c.source for c in nb.cells if c.cell_type == "code")
