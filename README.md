@@ -2,6 +2,17 @@
 
 A machine learning notebook that predicts house prices in King County, Washington (the Seattle area), and an interactive Streamlit dashboard built on top of it. The notebook is the backend: it trains the models and writes the files the dashboard reads.
 
+
+## Screenshots
+
+Taken by the `Dashboard screenshots` workflow on the real data.
+
+| Overview | Map |
+|---|---|
+| ![Overview](docs/screenshots/1-overview.png) | ![Map](docs/screenshots/2-map.png) |
+| **Model comparison** | **Predict** |
+| ![Model](docs/screenshots/4-model.png) | ![Predict](docs/screenshots/5-predict.png) |
+
 ## How it fits together
 
 ```
