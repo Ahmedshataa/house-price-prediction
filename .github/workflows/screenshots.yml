@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r requirements.txt playwright && python -m playwright install --with-deps chromium
+      - run: pip install -r requirements.txt playwright
       - name: Run the notebook on the real data
         run: jupyter nbconvert --to notebook --execute notebooks/house_price.ipynb --output house_price.executed.ipynb --ExecutePreprocessor.timeout=1800
       - name: Start the dashboard and screenshot every tab

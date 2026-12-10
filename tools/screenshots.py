@@ -11,7 +11,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/screenshots")
 OUT.mkdir(parents=True, exist_ok=True)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(channel="chrome")  # Google Chrome is preinstalled on GitHub runners
     page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
     page.goto("http://localhost:8501")
     page.wait_for_selector("text=Median price", timeout=300_000)
